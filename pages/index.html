@@ -29,43 +29,49 @@
             <aside class="leftSidebar">
                 <p class="sidebarTitle">My Trips</p>
 
-                <div class="tripTabs">
-                    <div class="tripTab active">
-                        <span class="tripIcon">🚗</span>
-                        <span class="tripTabText">
-                            <strong>Visit friend in Arizona</strong>
-                            <span class="smallText">Oct 12 - 16, 2026 </span>
-                        </span>
-                            
-                            <button class="renameBtn">✎</button>
-
-                    </div>
-                </div>
+                <div class="tripTabs"></div>
+                <p id="noTripsMsg" class="smallText">No trips yet. Plan one on the right!</p>
 
             </aside>
 
             <!-- ======== Right: plan a trip ======== -->
             <form class="planBox">
-                <p class="planTitle">Plan a Trip</p>
+                <p id="planFormTitle" class="planTitle">Plan a Trip</p>
 
                 <div class="planSection">
                     <div class="field">
                         <label class="sectionTitle" for="tripName">Trip Name</label>
-                        <input id="tripName" type="text" placeholder="Enter Trip Name">
+                        <input id="tripName" type="text" placeholder="Enter Trip Name" required>
                     </div>
 
 
                     <p class="sectionTitle">Trip Details</p>
-                    <input type="text" placeholder="Trip Name" required>
-                    <input type="date" placeholder="Start Date" required>
-                    <input type="date" placeholder="End Date" required>
+                    <div class="dateRow">
+                        <div class="field">
+                            <label class="smallText" for="startDate">Start Date</label>
+                            <input id="startDate" type="date" required>
+                        </div>
+                        <div class="field">
+                            <label class="smallText" for="endDate">End Date</label>
+                            <input id="endDate" type="date" required>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="planSection">
-                    <p class="sectionTitle">Destination</p>
-                    <input type="text" placeholder="Where are you going?" required>
+                    <label class="sectionTitle" for="destinationInput">Destinations</label>
+                    <div class="destinationAdd">
+                        <input id="destinationInput" type="text" placeholder="Where are you going?">
+                        <button type="button" id="addDestinationBtn">+ Add</button>
+                    </div>
+                    <p id="destinationHint" class="smallText">Add one or more places, then drag ⠿ to change the order.</p>
+                    <ol id="destinationList" class="destinationList"></ol>
                 </div>
-                <button type="submit">Add Trip</button>
+                <div class="formButtons">
+                    <button id="addTripBtn" type="submit">Add Trip</button>
+                    <button id="cancelEditBtn" type="button" hidden>Cancel</button>
+                    <button id="deleteTripBtn" type="button" hidden>Delete Trip</button>
+                </div>
 
             </form>
         </div>

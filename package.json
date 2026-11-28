@@ -1,0 +1,9 @@
+{
+  "name": "alltrip",
+  "version": "1.0.0",
+  "description": "AllTrip travel planner (CPSC 349)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

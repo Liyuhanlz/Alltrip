@@ -486,3 +486,163 @@ footer {
     border: 2px solid var(--caramel);
     background-color: #9c826e;
 }
+
+/* ======== Home page: trip dates ======== */
+.dateRow {
+    display: flex;
+    gap: 20px;
+}
+
+.dateRow .field {
+    flex: 1;
+}
+
+/* ======== Home page: destinations list ======== */
+.destinationAdd {
+    display: flex;
+    gap: 10px;
+}
+
+.destinationAdd input {
+    flex: 1;
+    min-width: 0;
+}
+
+#addDestinationBtn,
+#addTripBtn {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 15px;
+    border: 2px solid var(--espresso);
+    background-color: var(--cocoa);
+    color: var(--cream);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#addDestinationBtn:hover,
+#addTripBtn:hover {
+    border-color: var(--caramel);
+    background-color: #9c826e;
+}
+
+#destinationHint {
+    margin-top: 8px;
+}
+
+#destinationHint.error {
+    color: #b3412f;
+    font-weight: 700;
+}
+
+/* numbers come from a CSS counter, so they update after a drag */
+.destinationList {
+    list-style: none;
+    counter-reset: destination;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.destinationItem {
+    counter-increment: destination;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--latte);
+    background-color: var(--cream);
+    cursor: grab;
+    user-select: none;
+}
+
+.destinationItem::before {
+    content: counter(destination);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--caramel);
+    color: var(--cream);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.destinationItem.dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+}
+
+.dragHandle {
+    color: var(--muted);
+}
+
+.destinationName {
+    flex: 1;
+}
+
+.removeDestBtn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.removeDestBtn:hover {
+    background-color: var(--latte);
+    color: var(--espresso);
+}
+
+/* ======== Home page: form buttons ======== */
+.formButtons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.formButtons button[hidden] {
+    display: none;
+}
+
+#cancelEditBtn,
+#deleteTripBtn {
+    padding: 7px 16px;
+    border-radius: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#cancelEditBtn {
+    border: 2px solid var(--cocoa);
+    background-color: transparent;
+    color: var(--cocoa);
+}
+
+#cancelEditBtn:hover {
+    background-color: var(--latte);
+}
+
+#deleteTripBtn {
+    margin-left: auto;
+    border: 2px solid #b3412f;
+    background-color: transparent;
+    color: #b3412f;
+}
+
+#deleteTripBtn:hover {
+    background-color: #b3412f;
+    color: var(--cream);
+}
+
+/* the trip currently open in the form */
+.tripTab.editing {
+    outline: 2px solid var(--caramel);
+}
