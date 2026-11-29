@@ -25,101 +25,35 @@
         <h2>Schedule</h2>
 
         <div id="scheduleCont">
-            <h3>Trip Timeline</h3>
 
-            <!-- one card per day, scrolls sideways if there are many days -->
-            <div id="timelineCont">
-                <div class="dayCards">
-                    <div class="dayHead">
-                        <p>Day 1</p>
-                    </div>
-                    <div class="dayContents">
-                        <p class="smallText">Date</p>
-                        <ul>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                        </ul>
-                    </div>
-                </div>
+            <!-- ======== Pick which trip to plan ======== -->
+            <h3>Choose a Trip</h3>
+            <div id="tripChoices" class="tripChoices"></div>
+            <p id="noTripsSchedule" class="emptyMsg" hidden>
+                No trips yet. <a href="index.html">Plan a trip on the Home page</a> first.
+            </p>
 
-                <div class="dayCards">
-                    <div class="dayHead">
-                        <p>Day 2</p>
-                    </div>
-                    <div class="dayContents">
-                        <p class="smallText">Date</p>
-                        <ul>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                        </ul>
-                    </div>
-                </div>
+            <!-- shown after a trip is picked -->
+            <div id="scheduleArea" hidden>
+                <h3 id="timelineTitle">Trip Timeline</h3>
+                <p id="timelineInfo" class="smallText timelineInfo"></p>
 
-                <div class="dayCards">
-                    <div class="dayHead">
-                        <p>Day 3</p>
-                    </div>
-                    <div class="dayContents">
-                        <p class="smallText">Date</p>
-                        <ul>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                        </ul>
-                    </div>
-                </div>
+                <!-- one card per day (built by script.js), scrolls sideways if there are many days -->
+                <div id="timelineCont"></div>
 
-                <div class="dayCards">
-                    <div class="dayHead">
-                        <p>Day 4</p>
-                    </div>
-                    <div class="dayContents">
-                        <p class="smallText">Date</p>
-                        <ul>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                            <li>Activity</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+                <h3 id="dayPlanTitle">Day 1 Plan</h3>
 
-            <h3>Day 1 Plan</h3>
+                <!-- add an activity to the selected day -->
+                <form id="activityForm" class="activityForm">
+                    <input id="activityTime" type="time" required aria-label="Time">
+                    <input id="activityName" type="text" placeholder="Activity (e.g. Visit Disneyland)" required>
+                    <input id="activityPlace" type="text" placeholder="Location (optional)">
+                    <button id="addActivityBtn" type="submit">+ Add</button>
+                </form>
 
-            <!-- vertical schedule for the selected day -->
-            <div id="dayPlanCont">
-                <div class="planRow">
-                    <p class="planTime">9:00 AM</p>
-                    <div class="planItem">
-                        <p style="font-weight: bold;">Activity</p>
-                        <p class="smallText">Location</p>
-                    </div>
-                </div>
-
-                <div class="planRow">
-                    <p class="planTime">12:00 PM</p>
-                    <div class="planItem">
-                        <p style="font-weight: bold;">Lunch</p>
-                        <p class="smallText">Location</p>
-                    </div>
-                </div>
-
-                <div class="planRow">
-                    <p class="planTime">2:00 PM</p>
-                    <div class="planItem">
-                        <p style="font-weight: bold;">Activity</p>
-                        <p class="smallText">Location</p>
-                    </div>
-                </div>
-
-                <div class="planRow">
-                    <p class="planTime">6:00 PM</p>
-                    <div class="planItem">
-                        <p style="font-weight: bold;">Dinner</p>
-                        <p class="smallText">Location</p>
-                    </div>
-                </div>
+                <!-- vertical plan for the selected day (built by script.js) -->
+                <div id="dayPlanCont"></div>
+                <p id="noActivitiesMsg" class="emptyMsg">Nothing planned for this day yet.</p>
             </div>
         </div>
 

@@ -646,3 +646,119 @@ footer {
 .tripTab.editing {
     outline: 2px solid var(--caramel);
 }
+
+/* ======== Home page: trip tabs open the Schedule page ======== */
+.tripTab {
+    cursor: pointer;
+}
+
+/* ======== Schedule page: choose a trip ======== */
+.tripChoices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0 40px;
+}
+
+.tripChoice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 170px;
+    padding: 12px 18px;
+    border-radius: 15px;
+    border: 2px solid var(--latte);
+    background-color: #fffdfa;
+    cursor: pointer;
+}
+
+.tripChoice:hover {
+    background-color: var(--latte);
+}
+
+.tripChoice.selected {
+    border-color: var(--caramel);
+    background-color: var(--latte);
+}
+
+.emptyMsg {
+    margin: 10px 0 30px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.emptyMsg a {
+    color: var(--cocoa);
+    font-weight: 700;
+}
+
+.timelineInfo {
+    margin-top: 6px;
+    text-align: center;
+}
+
+/* ======== Schedule page: clickable day cards ======== */
+.dayCards {
+    cursor: pointer;
+}
+
+.dayCards:hover {
+    border-color: var(--cocoa);
+}
+
+.dayCards.selected {
+    border-color: var(--caramel);
+}
+
+.dayCards.selected .dayHead {
+    background-color: var(--caramel);
+}
+
+.emptyDay {
+    list-style: none;
+    margin-left: -20px;
+}
+
+/* ======== Schedule page: add activity form ======== */
+.activityForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 700px;
+    margin: 20px auto 0;
+}
+
+.activityForm input {
+    padding: 7px 15px;
+    font-size: 1rem;
+    border-radius: 40px;
+    border: 1px solid var(--cocoa);
+    background-color: var(--cream);
+}
+
+#activityName,
+#activityPlace {
+    flex: 1;
+    min-width: 160px;
+}
+
+#addActivityBtn {
+    padding: 7px 16px;
+    border-radius: 15px;
+    border: 2px solid var(--espresso);
+    background-color: var(--cocoa);
+    color: var(--cream);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#addActivityBtn:hover {
+    border-color: var(--caramel);
+    background-color: #9c826e;
+}
+
+.planRow .deleteActivityBtn {
+    flex-shrink: 0;
+}
