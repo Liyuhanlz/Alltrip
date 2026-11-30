@@ -590,11 +590,91 @@ if (tripChoices) {
 
 
 /* ======== EXPENSES PAGE ======== */
-const expenseForm = document.getElementById("expenseForm");
 
+function createExpenseList() {
+    const input1 = document.getElementById("expenseDestination");
+    const input2 = document.getElementById("expenseBudget");
+    const input3 = document.getElementById("listName");
+    const destination = input1.value;
+    const budget = input2.value;
+    const name = input3.value;
+
+    if (!destination.trim() || !budget.trim() || !name.trim()) {
+        alert("One or more fields are blank.");
+        return;
+    }
+
+    const container = document.getElementById("expenseListCardCont");
+    const list = document.createElement("div");
+
+    list.innerHTML = `
+    <div class="expenseCard">
+        <div class="expenseHeader">
+            <h4 class="listName"></h4>
+            <span class="listBudget"></span>
+        </div>
+        <p class="listDestination"></p>
+
+        <div class="addExpense">
+            <input class="expenseTitleInput" type="text" placeholder="expense title...">
+            $<input class="expenseAmountInput" type="number" placeholder="enter amount...">
+            <button type="button" class="addExpenseBtn">Add</button>
+        </div>
+
+        <ul class="expenseItems"></ul>
+
+        <p class="totalCont">Total: $<span class="totalValue">0.00</span></p>
+    </div>
+    `;
+
+    list.querySelector(".listName").textContent = name;
+    list.querySelector(".listBudget").textContent = "Budget: $" + budget;
+    list.querySelector(".listDestination").textContent = destination;
+    
+    container.appendChild(list);
+
+    let total = 0;
+    const addBtn = list.querySelector(".addExpenseBtn");
+
+    addBtn.addEventListener("click", () => {
+        const titleInput = list.querySelector(".expenseTitleInput");
+        const amountInput = list.querySelector(".expenseAmountInput");
+
+        const title = titleInput.value.trim();
+        const amount = Number(amountInput.value);
+
+        if (!title || !(amount > 0)) {
+            alert("Title must not be empty or amount needs to be positive.");
+            return;
+        }
+
+        if (Number(budget) < 0) {
+            alert("Budget can't be negative.");
+            return;
+        }
+
+        const li = document.createElement("li");
+        li.textContent = `${title} - $${amount.toFixed(2)}`;
+        list.querySelector(".expenseItems").appendChild(li);
+
+        total += amount;
+        list.querySelector(".totalValue").textContent = total.toFixed(2);
+
+        // clears inputs
+        titleInput.value = "";
+        amountInput.value = "";
+
+    });
+
+    input1.value = ""; // clears all inputs
+    input2.value = "";
+    input3.value = "";
+}
+
+const expenseForm = document.getElementById("expenseForm");
 if (expenseForm) {
-    expenseForm.addEventListener("submit", function (event) {
+    expenseForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        // TODO: create the expense list on the page
+        createExpenseList();
     });
 }

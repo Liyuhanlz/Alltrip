@@ -408,7 +408,7 @@ footer {
 /* ======== expenses page ======== */
 
 #expenseForm {
-    max-width: auto;
+    max-width: 100%;
     padding: 50px;
     margin: 30px 90px;
     border-radius: 20px;
@@ -429,7 +429,7 @@ footer {
     margin-top: 15px;
     margin-bottom: 40px;
     padding-top: 20px;
-    border-top: 1.5px solid var(--latte)
+    border-top: 1.5px solid var(--latte);
 }
 
 #enterBudget {
@@ -450,18 +450,8 @@ footer {
     margin-bottom: 0; 
 }
 
-#bottomForm .expenseInput {
-    flex: 1;
-    min-width: 0;
-    width: auto;
-}
-
-#createList {
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
-.expenseInput {
+#topForm input,
+#bottomForm input {
     width: 100%;
     height: fit-content;
     padding: 7px 15px;
@@ -469,6 +459,12 @@ footer {
     border-radius: 40px;
     border: 1px solid var(--cocoa);
     background-color: var(--cream);
+}
+
+#bottomForm input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
 }
 
 #createBtn {
@@ -485,6 +481,114 @@ footer {
     cursor: pointer;
     border: 2px solid var(--caramel);
     background-color: #9c826e;
+}
+
+/*======== Expenses page: expenses list ========*/
+
+#expensesListCont {
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+    padding: 50px;
+    margin: 30px 90px;
+    border-radius: 20px;
+    flex-direction: column;
+    border: 2px solid var(--latte);
+    background-color: #fffdfa;
+}
+
+#expensesListCont h3 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#expenseListCardCont {
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    height: auto;
+    grid-gap: 35px;
+    margin-top: 15px;
+    background-color: #fffdfa;
+}
+
+.expenseCard {
+    max-width: 100%;
+    height: fit-content;
+    padding: 20px;
+    line-height: 2rem;
+    border-radius: 20px;
+    border: 1px solid var(--cocoa);
+    background-color: var(--cream);
+}
+
+.expenseHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.5rem;
+    padding: 0 5px;
+    border-bottom: 1px solid var(--caramel);
+}
+
+.expenseHeader span {
+    font-size: 1rem;
+}
+
+.listDestination {
+    margin: 6px 5px 5px;
+    color: var(--muted);
+}
+
+.addExpense {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 5px;
+}
+
+.addExpense input {
+    height: fit-content;
+    font-size: 1rem;
+    align-content: center;
+    padding: 5px 9px;
+    margin: 8px 0 0 0;
+    border-radius: 40px;
+    border: 1px solid var(--cocoa);
+    background-color: #fffdfa;
+}
+
+.addExpenseBtn {
+    display: flex;
+    font-size: 1rem;
+    padding: 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #fffdfa;
+    background-color: var(--muted);
+    border: 1px solid var(--cocoa);
+}
+
+.addExpenseBtn:hover {
+    cursor: pointer;
+    color: var(--latte);
+    background-color: #836e63;
+    border: 1px solid var(--espresso);
+}
+
+.expenseItems {
+    list-style-type: none;
+    margin: 5px 0 10px 5px;
+}
+
+.totalCont {
+    padding-top: 5px;
+    border-top: 1px solid var(--caramel);
 }
 
 /* ======== Home page: trip dates ======== */
