@@ -24,28 +24,33 @@
         <h2>Expenses</h2>
 
         <form id="expenseForm">
-            <p class="planTitle">Trip Cost</p>
+            <p class="planTitle">Trip Expenses</p>
             <div id="topForm">
                 <div>
                     <label class="expenseTitle" for="expenseDestination">What's your destination?</label>
-                    <input id="expenseDestination" class="expenseInput" type="text" placeholder="enter your destination...">
+                    <input id="expenseDestination" class="expenseInput" type="text" placeholder="Enter your destination...">
                 </div>
 
                 <div>
                     <label class="expenseTitle" for="expenseBudget">What's your budget?</label>
                     <div id="enterBudget">
                         <p style="font-size: 1.1rem;">$</p>
-                        <input id="expenseBudget" class="expenseInput" type="number" min="0" step="0.01" placeholder="enter your budget...">
+                        <input id="expenseBudget" class="expenseInput" type="number" min="0" step="0.01" placeholder="Enter your budget...">
                     </div>
                 </div>
             </div>
 
             <div id="bottomForm">
                 <label class="expenseTitle" for="listName">Name your list: </label>
-                <input id="listName" class="expenseInput" type="text" placeholder="enter list name...">
+                <input id="listName" class="expenseInput" type="text" placeholder="Enter list name...">
                 <button id="createBtn" type="submit">Create List</button>
             </div> 
         </form>
+
+        <div id="expensesListCont">
+            <h3>Expense Lists</h3><br>
+            <div id="expenseListCardCont"></div>
+        </div>
 
         <footer>
             <div class="footerContents">
