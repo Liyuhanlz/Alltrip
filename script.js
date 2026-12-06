@@ -3,27 +3,75 @@
 
 /* ======== SHARED HELPERS (used by more than one page) ======== */
 
-// All trips live in localStorage under "alltripTrips" as a JSON text list.
+// All trips (with their schedules and expenses inside) are saved in trips.json,
+// next to server.js. The browser can't touch files, so it asks server.js with fetch():
+//   GET  /api/trips -> read trips.json      POST /api/trips -> save trips.json
+// So "npm.cmd start" must be running, whichever way the page is opened:
+//   - http://localhost:3000        -> server.js sends the page AND keeps the trips
+//   - Live Server (localhost:5500) -> Live Server sends the page and reloads it when you edit,
+//                                     server.js on port 3000 still keeps the trips
+const SERVER_PORT = "3000";
+const TRIPS_URL = location.port === SERVER_PORT
+    ? "/api/trips"                                      // page came from server.js itself
+    : "http://localhost:" + SERVER_PORT + "/api/trips"; // page came from Live Server
+
+// Shows a red bar at the top of the page when loading or saving fails,
+// so a failed save is never silent.
+function showSaveProblem() {
+    if (document.getElementById("saveProblem")) return;     // only one bar
+    const bar = document.createElement("p");
+    bar.id = "saveProblem";
+    bar.className = "saveProblem";
+    bar.textContent = "Your trips can't be loaded or saved: the trip server isn't running. Run \"npm.cmd start\" " +
+                      "in the Alltrip folder (keep it running, even when you use Live Server), then reload.";
+    document.body.prepend(bar);
+}
+
 // Each trip: { id, name, startDate, endDate, destinations: [...],
-//              schedule: { "2027-03-28": [ {id, time, name, place}, ... ] } }
-function loadTrips() {
+//              schedule: { "2027-03-28": [ {id, time, name, place}, ... ] },
+//              expenses: [ {id, name, budget, items: [ {title, amount}, ... ]}, ... ] }
+async function loadTrips() {
     try {
-        const saved = localStorage.getItem("alltripTrips");
-        return saved ? JSON.parse(saved) : [];
+        const response = await fetch(TRIPS_URL);
+        if (!response.ok) throw new Error("server answered " + response.status);
+        return await response.json();
     } catch (error) {
+        console.log("Couldn't load trips:", error);
+        showSaveProblem();
         return [];
     }
 }
 
+// Saves go out one at a time, in order, so an older save can never land after a newer one.
+let saveQueue = Promise.resolve();
+
 function saveTrips(trips) {
-    try {
-        localStorage.setItem("alltripTrips", JSON.stringify(trips));
-    } catch (error) {
-        console.log("Couldn't save trips:", error);
-    }
+    const body = JSON.stringify(trips);          // snapshot the list right now
+    saveQueue = saveQueue.then(async function () {
+        try {
+            const response = await fetch(TRIPS_URL, {
+                method: "POST",
+                // "text/plain" (the body is still JSON) keeps this a simple request, so a page
+                // from Live Server can send it to port 3000 without an extra permission check
+                headers: { "Content-Type": "text/plain" },
+                body: body,
+                // keepalive lets the save finish even if you click to another tab right away
+                // (browsers only allow it for small saves, under about 64 KB)
+                keepalive: body.length < 60000
+            });
+            if (!response.ok) throw new Error("server answered " + response.status);
+            return true;
+        } catch (error) {
+            console.log("Couldn't save trips:", error);
+            showSaveProblem();
+            return false;
+        }
+    });
+    return saveQueue;
 }
 
-// Which trip the Schedule page shows (the "active trip")
+// The "active trip": the one picked in the trip bar. It's remembered here so
+// every tab (Home, Schedule, Explore, Expenses) shows the same trip.
 function getActiveTripId() {
     try {
         return Number(localStorage.getItem("alltripActiveTrip"));
@@ -38,6 +86,69 @@ function setActiveTripId(id) {
     } catch (error) {
         console.log("Couldn't save active trip:", error);
     }
+}
+
+// Shared trip bar at the top of Schedule, Explore and Expenses.
+// It fills <div id="tripBar"></div> with one button per trip. Picking a trip saves
+// it as the active trip, so the next tab you open shows the same trip.
+// onPick(trip) runs whenever a trip is picked, so each page can draw that trip.
+function setupTripBar(trips, onPick) {
+    const bar = document.getElementById("tripBar");
+    if (!bar) return;
+
+    bar.innerHTML = `
+        <p class="tripBarTitle">Current Trip</p>
+        <div class="tripChoices"></div>
+        <p class="emptyMsg" hidden>
+            No trips yet. <a href="index.html">Plan a trip on the Home page</a> first.
+        </p>
+    `;
+    const choices  = bar.querySelector(".tripChoices");
+    const emptyMsg = bar.querySelector(".emptyMsg");
+    let pickedId = null;
+
+    function showChoices() {
+        choices.innerHTML = "";
+        emptyMsg.hidden = trips.length > 0;
+
+        for (const trip of trips) {
+            const choice = document.createElement("button");
+            choice.type = "button";
+            choice.className = "tripChoice";
+            choice.dataset.id = trip.id;
+            if (trip.id === pickedId) choice.classList.add("selected");
+
+            const name = document.createElement("strong");
+            name.textContent = trip.name;
+
+            const dates = document.createElement("span");
+            dates.className = "smallText";
+            dates.textContent = formatDateRange(trip.startDate, trip.endDate);
+
+            choice.append(name, dates);
+            choices.appendChild(choice);
+        }
+    }
+
+    function pick(id) {
+        const trip = trips.find(function (t) { return t.id === id; });
+        if (!trip) return;
+        pickedId = id;
+        setActiveTripId(id);
+        showChoices();
+        onPick(trip);
+    }
+
+    choices.addEventListener("click", function (event) {
+        const choice = event.target.closest(".tripChoice");
+        if (choice) pick(Number(choice.dataset.id));
+    });
+
+    showChoices();
+
+    // start on the trip picked on another tab, or the first trip if there isn't one
+    const active = trips.find(function (t) { return t.id === getActiveTripId(); }) || trips[0];
+    if (active) pick(active.id);
 }
 
 // "2026-12-20" -> Date in local time (avoids a time-zone day shift)
@@ -92,7 +203,7 @@ if (destinationInput) {
     const noTripsMsg        = document.getElementById("noTripsMsg");
     const hintText          = destinationHint.textContent;
 
-    let trips = loadTrips();
+    let trips = await loadTrips();
     let editingId = null;          // id of the trip being edited, or null when adding
     showTrips();
 
@@ -196,6 +307,7 @@ if (destinationInput) {
         tab.className = "tripTab";
         tab.dataset.id = trip.id;
         if (trip.id === editingId) tab.classList.add("editing");
+        if (trip.id === getActiveTripId()) tab.classList.add("active");    // the trip picked on the other tabs
 
         const icon = document.createElement("span");
         icon.className = "tripIcon";
@@ -344,11 +456,9 @@ if (destinationInput) {
 
 
 /* ======== SCHEDULE PAGE ======== */
-const tripChoices = document.getElementById("tripChoices");
+const scheduleArea = document.getElementById("scheduleArea");
 
-if (tripChoices) {
-    const noTripsSchedule = document.getElementById("noTripsSchedule");
-    const scheduleArea    = document.getElementById("scheduleArea");
+if (scheduleArea) {
     const timelineTitle   = document.getElementById("timelineTitle");
     const timelineInfo    = document.getElementById("timelineInfo");
     const timelineCont    = document.getElementById("timelineCont");
@@ -360,63 +470,24 @@ if (tripChoices) {
     const activityName    = document.getElementById("activityName");
     const activityPlace   = document.getElementById("activityPlace");
 
-    let trips = loadTrips();
+    let trips = await loadTrips();
     let currentTrip = null;    // the trip being planned
     let currentDay = null;     // selected day, e.g. "2027-03-28"
 
-    showTripChoices();
-
-    // pick the saved active trip, or the first trip if there isn't one
-    const savedTrip = trips.find(function (t) { return t.id === getActiveTripId(); });
-    if (savedTrip) {
-        selectTrip(savedTrip.id);
-    } else if (trips.length > 0) {
-        selectTrip(trips[0].id);
-    }
+    // the shared trip bar at the top calls selectTrip() with whichever trip is picked
+    setupTripBar(trips, selectTrip);
 
 
-    /* ---- 1. Choose a trip ---- */
-    function showTripChoices() {
-        tripChoices.innerHTML = "";
-        noTripsSchedule.hidden = trips.length > 0;
-
-        for (const trip of trips) {
-            const choice = document.createElement("button");
-            choice.type = "button";
-            choice.className = "tripChoice";
-            choice.dataset.id = trip.id;
-            if (currentTrip && trip.id === currentTrip.id) choice.classList.add("selected");
-
-            const name = document.createElement("strong");
-            name.textContent = trip.name;
-
-            const dates = document.createElement("span");
-            dates.className = "smallText";
-            dates.textContent = formatDateRange(trip.startDate, trip.endDate);
-
-            choice.append(name, dates);
-            tripChoices.appendChild(choice);
-        }
-    }
-
-    tripChoices.addEventListener("click", function (event) {
-        const choice = event.target.closest(".tripChoice");
-        if (choice) selectTrip(Number(choice.dataset.id));
-    });
-
-    function selectTrip(id) {
-        currentTrip = trips.find(function (t) { return t.id === id; });
-        if (!currentTrip) return;
+    /* ---- 1. Show the picked trip ---- */
+    function selectTrip(trip) {
+        currentTrip = trip;
         if (!currentTrip.schedule) currentTrip.schedule = {};   // older trips have no schedule yet
-
-        setActiveTripId(id);
         currentDay = currentTrip.startDate;
 
         scheduleArea.hidden = false;
         timelineTitle.textContent = currentTrip.name + " Timeline";
         timelineInfo.textContent = formatDateRange(currentTrip.startDate, currentTrip.endDate) +
                                    "  ·  " + currentTrip.destinations.join(" → ");
-        showTripChoices();
         showTimeline();
         showDayPlan();
     }
@@ -589,62 +660,115 @@ if (tripChoices) {
 }
 
 
+/* ======== EXPLORE PAGE ======== */
+// Only the shared trip bar for now. Later, onPick can load attractions for trip.destinations.
+if (document.getElementById("localCont")) {
+    setupTripBar(await loadTrips(), function (trip) {});
+}
+
+
 /* ======== EXPENSES PAGE ======== */
+const expenseArea = document.getElementById("expenseArea");
 
-function createExpenseList() {
-    const input1 = document.getElementById("expenseDestination");
-    const input2 = document.getElementById("expenseBudget");
-    const input3 = document.getElementById("listName");
-    const destination = input1.value;
-    const budget = input2.value;
-    const name = input3.value;
+if (expenseArea) {
+    const expenseTripTitle = document.getElementById("expenseTripTitle");
+    const container        = document.getElementById("expenseListCardCont");
+    const expenseForm      = document.getElementById("expenseForm");
 
-    if (!destination.trim() || !budget.trim() || !name.trim()) {
-        alert("One or more fields are blank.");
-        return;
+    // Expense lists are saved inside each trip in trips.json:
+    // trip.expenses = [ { id, name, budget, items: [ {title, amount}, ... ] }, ... ]
+    let trips = await loadTrips();
+    let currentTrip = null;    // the trip whose expenses are shown
+
+    // the shared trip bar at the top calls selectTrip() with whichever trip is picked
+    setupTripBar(trips, selectTrip);
+
+    function selectTrip(trip) {
+        currentTrip = trip;
+        if (!currentTrip.expenses) currentTrip.expenses = [];   // older trips have no expenses yet
+
+        expenseArea.hidden = false;
+        expenseTripTitle.textContent = currentTrip.name + " Expenses";
+        container.innerHTML = "";                               // clear the last trip's cards
+        currentTrip.expenses.forEach(showExpenseList);
     }
 
-    const container = document.getElementById("expenseListCardCont");
-    const list = document.createElement("div");
+    // Draws one saved list as a card and wires up its "Add" button
+    function showExpenseList(listData) {
+        const list = document.createElement("div");
 
-    list.innerHTML = `
-    <div class="expenseCard">
-        <div class="expenseHeader">
-            <h4 class="listName"></h4>
-            <span class="listBudget"></span>
+        list.innerHTML = `
+        <div class="expenseCard">
+            <div class="expenseHeader">
+                <h4 class="listName"></h4>
+                <span class="listBudget"></span>
+            </div>
+
+            <div class="addExpense">
+                <input class="expenseTitleInput" type="text" placeholder="expense title...">
+                $<input class="expenseAmountInput" type="number" placeholder="enter amount...">
+                <button type="button" class="addExpenseBtn">Add</button>
+            </div>
+
+            <ul class="expenseItems"></ul>
+
+            <p class="totalCont">Total: $<span class="totalValue">0.00</span></p>
         </div>
-        <p class="listDestination"></p>
+        `;
 
-        <div class="addExpense">
-            <input class="expenseTitleInput" type="text" placeholder="expense title...">
-            $<input class="expenseAmountInput" type="number" placeholder="enter amount...">
-            <button type="button" class="addExpenseBtn">Add</button>
-        </div>
+        list.querySelector(".listName").textContent = listData.name;
+        list.querySelector(".listBudget").textContent = "Budget: $" + listData.budget;
 
-        <ul class="expenseItems"></ul>
+        container.appendChild(list);
 
-        <p class="totalCont">Total: $<span class="totalValue">0.00</span></p>
-    </div>
-    `;
+        let total = 0;
 
-    list.querySelector(".listName").textContent = name;
-    list.querySelector(".listBudget").textContent = "Budget: $" + budget;
-    list.querySelector(".listDestination").textContent = destination;
-    
-    container.appendChild(list);
+        // puts one expense on the card and adds it to the total
+        function showItem(item) {
+            const li = document.createElement("li");
+            li.textContent = `${item.title} - $${item.amount.toFixed(2)}`;
+            list.querySelector(".expenseItems").appendChild(li);
 
-    let total = 0;
-    const addBtn = list.querySelector(".addExpenseBtn");
+            total += item.amount;
+            list.querySelector(".totalValue").textContent = total.toFixed(2);
+        }
 
-    addBtn.addEventListener("click", () => {
-        const titleInput = list.querySelector(".expenseTitleInput");
-        const amountInput = list.querySelector(".expenseAmountInput");
+        listData.items.forEach(showItem);       // expenses saved earlier
 
-        const title = titleInput.value.trim();
-        const amount = Number(amountInput.value);
+        const addBtn = list.querySelector(".addExpenseBtn");
 
-        if (!title || !(amount > 0)) {
-            alert("Title must not be empty or amount needs to be positive.");
+        addBtn.addEventListener("click", () => {
+            const titleInput = list.querySelector(".expenseTitleInput");
+            const amountInput = list.querySelector(".expenseAmountInput");
+
+            const title = titleInput.value.trim();
+            const amount = Number(amountInput.value);
+
+            if (!title || !(amount > 0)) {
+                alert("Title must not be empty or amount needs to be positive.");
+                return;
+            }
+
+            const item = { title: title, amount: amount };
+            listData.items.push(item);
+            saveTrips(trips);
+            showItem(item);
+
+            // clears inputs
+            titleInput.value = "";
+            amountInput.value = "";
+
+        });
+    }
+
+    function createExpenseList() {
+        const input1 = document.getElementById("expenseBudget");
+        const input2 = document.getElementById("listName");
+        const budget = input1.value;
+        const name = input2.value;
+
+        if (!budget.trim() || !name.trim()) {
+            alert("One or more fields are blank.");
             return;
         }
 
@@ -653,26 +777,20 @@ function createExpenseList() {
             return;
         }
 
-        const li = document.createElement("li");
-        li.textContent = `${title} - $${amount.toFixed(2)}`;
-        list.querySelector(".expenseItems").appendChild(li);
+        const listData = {
+            id: Date.now(),
+            name: name.trim(),
+            budget: budget,
+            items: []
+        };
+        currentTrip.expenses.push(listData);
+        saveTrips(trips);
+        showExpenseList(listData);
 
-        total += amount;
-        list.querySelector(".totalValue").textContent = total.toFixed(2);
+        input1.value = ""; // clears all inputs
+        input2.value = "";
+    }
 
-        // clears inputs
-        titleInput.value = "";
-        amountInput.value = "";
-
-    });
-
-    input1.value = ""; // clears all inputs
-    input2.value = "";
-    input3.value = "";
-}
-
-const expenseForm = document.getElementById("expenseForm");
-if (expenseForm) {
     expenseForm.addEventListener("submit", (event) => {
         event.preventDefault();
         createExpenseList();

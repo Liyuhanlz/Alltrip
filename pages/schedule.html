@@ -24,14 +24,10 @@
 
         <h2>Schedule</h2>
 
-        <div id="scheduleCont">
+        <!-- ======== Shared trip bar: same on every tab (filled by script.js) ======== -->
+        <div id="tripBar" class="tripBar"></div>
 
-            <!-- ======== Pick which trip to plan ======== -->
-            <h3>Choose a Trip</h3>
-            <div id="tripChoices" class="tripChoices"></div>
-            <p id="noTripsSchedule" class="emptyMsg" hidden>
-                No trips yet. <a href="index.html">Plan a trip on the Home page</a> first.
-            </p>
+        <div id="scheduleCont">
 
             <!-- shown after a trip is picked -->
             <div id="scheduleArea" hidden>
@@ -88,6 +84,6 @@
             </div>
         </footer>
 
-        <script src="../script.js"></script>
+        <script type="module" src="../script.js"></script>
     </body>
 </html>

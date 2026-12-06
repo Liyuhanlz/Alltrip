@@ -756,7 +756,32 @@ footer {
     cursor: pointer;
 }
 
-/* ======== Schedule page: choose a trip ======== */
+/* red bar shown when trips can't be loaded or saved */
+.saveProblem {
+    margin: 0;
+    padding: 10px 20px;
+    text-align: center;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #b3261e;
+}
+
+/* ======== Shared trip bar (Schedule, Explore, Expenses) ======== */
+.tripBar {
+    padding: 0 90px;
+}
+
+.tripBarTitle {
+    text-align: center;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.2rem;
+}
+
+/* Home page: the trip that's picked on the other tabs */
+.tripTab.active {
+    outline: 2px solid var(--caramel);
+}
+
 .tripChoices {
     display: flex;
     flex-wrap: wrap;

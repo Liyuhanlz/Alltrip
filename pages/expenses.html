@@ -23,33 +23,34 @@
 
         <h2>Expenses</h2>
 
-        <form id="expenseForm">
-            <p class="planTitle">Trip Expenses</p>
-            <div id="topForm">
-                <div>
-                    <label class="expenseTitle" for="expenseDestination">What's your destination?</label>
-                    <input id="expenseDestination" type="text" placeholder="Enter your destination...">
-                </div>
+        <!-- ======== Shared trip bar: same on every tab (filled by script.js) ======== -->
+        <div id="tripBar" class="tripBar"></div>
 
-                <div>
-                    <label class="expenseTitle" for="expenseBudget">What's your budget?</label>
-                    <div id="enterBudget">
-                        <p style="font-size: 1.1rem;">$</p>
-                        <input id="expenseBudget" type="number" min="0" step="0.01" placeholder="Enter your budget...">
+        <!-- shown after a trip is picked -->
+        <div id="expenseArea" hidden>
+            <form id="expenseForm">
+                <p id="expenseTripTitle" class="planTitle">Trip Expenses</p>
+                <div id="topForm">
+                    <div>
+                        <label class="expenseTitle" for="expenseBudget">What's your budget?</label>
+                        <div id="enterBudget">
+                            <p style="font-size: 1.1rem;">$</p>
+                            <input id="expenseBudget" type="number" min="0" step="0.01" placeholder="Enter your budget...">
+                        </div>
                     </div>
                 </div>
+
+                <div id="bottomForm">
+                    <label class="expenseTitle" for="listName">Name your list: </label>
+                    <input id="listName" type="text" placeholder="Enter list name...">
+                    <button type="submit" id="createBtn">Create List</button>
+                </div>
+            </form>
+
+            <div id="expensesListCont">
+                <h3>Expense Lists</h3><br>
+                <div id="expenseListCardCont"></div>
             </div>
-
-            <div id="bottomForm">
-                <label class="expenseTitle" for="listName">Name your list: </label>
-                <input id="listName" type="text" placeholder="Enter list name...">
-                <button type="submit" id="createBtn">Create List</button>
-            </div> 
-        </form>
-
-        <div id="expensesListCont">
-            <h3>Expense Lists</h3><br>
-            <div id="expenseListCardCont"></div>
         </div>
 
         <footer>
@@ -82,6 +83,6 @@
             </div>
         </footer>
 
-        <script src="../script.js"></script>
+        <script type="module" src="../script.js"></script>
     </body>
 </html>

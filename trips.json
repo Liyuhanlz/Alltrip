@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Family Trip",
+    "startDate": "2026-12-18",
+    "endDate": "2026-12-29",
+    "destinations": [
+      "Arizona",
+      "Las Vegas"
+    ],
+    "id": 1796248749737,
+    "schedule": {
+      "2026-12-18": [
+        {
+          "id": 1796248819632,
+          "time": "08:20",
+          "name": "Take flight to Arizona",
+          "place": ""
+        },
+        {
+          "id": 1796248848719,
+          "time": "12:00",
+          "name": "Lunch",
+          "place": ""
+        }
+      ]
+    }
+  },
+  {
+    "name": "Shopping hangout with friends",
+    "startDate": "2026-12-17",
+    "endDate": "2026-12-17",
+    "destinations": [
+      "Brea Mall"
+    ],
+    "id": 1796248945197
+  }
+]
