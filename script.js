@@ -705,8 +705,8 @@ if (expenseArea) {
             </div>
 
             <div class="addExpense">
-                <input class="expenseTitleInput" type="text" placeholder="expense title...">
-                $<input class="expenseAmountInput" type="number" placeholder="enter amount...">
+                <input class="expenseTitleInput" type="text" placeholder="Expense title...">
+                <input class="expenseAmountInput" type="number" placeholder="$ Enter amount...">
                 <button type="button" class="addExpenseBtn">Add</button>
             </div>
 

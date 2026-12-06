@@ -207,9 +207,19 @@ footer {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     font-family: 'Fredoka', sans-serif;
     font-size: 1.15rem;
+}
+
+#tripName, #startDate, #endDate, #destinationInput {
+    height: fit-content;
+    font-size: 1rem;
+    align-content: center;
+    padding: 5px 9px;
+    border-radius: 40px;
+    border: 1px solid var(--cocoa);
+    background-color: var(--cream);
 }
 
 .field {
@@ -410,7 +420,7 @@ footer {
 #expenseForm {
     max-width: 100%;
     padding: 50px;
-    margin: 30px 90px;
+    margin: 50px 100px;
     border-radius: 20px;
     border: 2px solid var(--latte);
     background-color: #fffdfa;
@@ -424,24 +434,24 @@ footer {
 }
 
 #topForm {
-    display: flex;
-    gap: 170px;
     margin-top: 15px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
     padding-top: 20px;
-    border-top: 1.5px solid var(--latte);
+    padding-right: 100px;
+    border-top: 2px solid var(--latte);
 }
 
 #enterBudget {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 10px;
 }
 
 #bottomForm {
     display: flex;
     align-items: center;
     gap: 15px;
+    padding-right: 100px;
 }
 
 #bottomForm .expenseTitle {
@@ -450,10 +460,8 @@ footer {
     margin-bottom: 0; 
 }
 
-#topForm input,
-#bottomForm input {
-    width: 100%;
-    height: fit-content;
+#expenseBudget {
+    max-width: 100%;
     padding: 7px 15px;
     font-size: 1.1rem;
     border-radius: 40px;
@@ -461,10 +469,13 @@ footer {
     background-color: var(--cream);
 }
 
-#bottomForm input {
+#bottomForm input, #topForm input {
     flex: 1;
-    min-width: 0;
-    width: auto;
+    padding: 7px 15px;
+    font-size: 1.1rem;
+    border-radius: 40px;
+    border: 1px solid var(--cocoa);
+    background-color: var(--cream);
 }
 
 #createBtn {
@@ -490,7 +501,7 @@ footer {
     justify-content: center;
     max-width: 100%;
     padding: 50px;
-    margin: 30px 90px;
+    margin: 40px 100px;
     border-radius: 20px;
     flex-direction: column;
     border: 2px solid var(--latte);
@@ -531,11 +542,13 @@ footer {
     align-items: baseline;
     font-size: 1.5rem;
     padding: 0 5px;
+    margin-bottom: 10px;
     border-bottom: 1px solid var(--caramel);
 }
 
 .expenseHeader span {
     font-size: 1rem;
+    margin-bottom: 8px;
 }
 
 .listDestination {
@@ -556,7 +569,7 @@ footer {
     font-size: 1rem;
     align-content: center;
     padding: 5px 9px;
-    margin: 8px 0 0 0;
+    margin-top: 8px;
     border-radius: 40px;
     border: 1px solid var(--cocoa);
     background-color: #fffdfa;
@@ -583,7 +596,11 @@ footer {
 
 .expenseItems {
     list-style-type: none;
-    margin: 5px 0 10px 5px;
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid var(--caramel);
+    background-color: var(--latte);
 }
 
 .totalCont {
