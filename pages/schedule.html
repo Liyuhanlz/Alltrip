@@ -41,6 +41,11 @@
 
                 <!-- add an activity to the selected day -->
                 <form id="activityForm" class="activityForm">
+                    <!-- pick a place saved on the Explore page; it fills in the boxes below,
+                         which you can still change or type yourself (filled by script.js) -->
+                    <select id="explorePick" aria-label="Pick a place from Explore" hidden>
+                        <option value="">📍 Pick a place from Explore, or type your own below</option>
+                    </select>
                     <input id="activityTime" type="time" required aria-label="Time">
                     <input id="activityName" type="text" placeholder="Activity (e.g. Visit Disneyland)" required>
                     <input id="activityPlace" type="text" placeholder="Location (optional)">

@@ -409,10 +409,67 @@ footer {
     background-color: #dbd4d4;
 }
 
+/* ✕ in the top-right corner of a place card */
+.cardHead {
+    position: relative;             /* lets the ✕ be placed inside the header */
+}
+
+.cardHead .deletePlaceBtn {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);    /* centered up-and-down */
+    color: var(--cream);            /* light, so it shows on the brown header */
+}
+
+.cardHead p {
+    padding: 0 30px;                /* long names don't run under the ✕ */
+}
+
+.imgCont img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;              /* fill the box and crop the edges, without stretching */
+}
+
 .cardContents {
     align-self: flex-start;
     margin-left: 10px;
     line-height: 3rem;
+}
+
+/* picture box in the "add a place" form */
+.pictureDrop {
+    flex-basis: 100%;               /* own row, full width of the form */
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    border: 2px dashed var(--muted);
+    border-radius: 20px;
+    background-color: #fffdfa;
+    cursor: pointer;
+}
+
+.pictureDrop:hover,
+.pictureDrop:focus,
+.pictureDrop.dragOver {             /* .dragOver is added by script.js while dragging */
+    border-color: var(--caramel);
+    background-color: var(--latte);
+    outline: none;
+}
+
+.pictureDrop img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 10px;
+}
+
+#removePictureBtn {
+    background: none;
+    border: none;
+    color: var(--cocoa);
+    font-weight: 700;
+    cursor: pointer;
 }
 
 /* ======== expenses page ======== */
@@ -606,6 +663,13 @@ footer {
 .totalCont {
     padding-top: 5px;
     border-top: 1px solid var(--caramel);
+}
+
+/* "Over budget by $..." under the total (shown by script.js) */
+.overBudget {
+    margin-top: 5px;
+    color: #C0392B;                 /* red */
+    font-weight: 700;
 }
 
 /* ======== Home page: trip dates ======== */
@@ -876,12 +940,22 @@ footer {
     margin: 20px auto 0;
 }
 
-.activityForm input {
+.activityForm input,
+.activityForm select {
     padding: 7px 15px;
     font-size: 1rem;
     border-radius: 40px;
     border: 1px solid var(--cocoa);
     background-color: var(--cream);
+}
+
+#explorePick {
+    flex-basis: 100%;               /* own row above the time/activity/location boxes */
+    cursor: pointer;
+}
+
+#explorePick[hidden] {
+    display: none;
 }
 
 #activityName,
@@ -890,7 +964,8 @@ footer {
     min-width: 160px;
 }
 
-#addActivityBtn {
+#addActivityBtn,
+#addPlaceBtn {
     padding: 7px 16px;
     border-radius: 15px;
     border: 2px solid var(--espresso);
@@ -900,7 +975,8 @@ footer {
     cursor: pointer;
 }
 
-#addActivityBtn:hover {
+#addActivityBtn:hover,
+#addPlaceBtn:hover {
     border-color: var(--caramel);
     background-color: #9c826e;
 }

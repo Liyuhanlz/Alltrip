@@ -30,50 +30,26 @@
         <div id="localCont">
             <h3>Local Attractions</h3>
 
-            <div id="cardCont">
-                <div class="cards">
-                    <div class="cardHead">
-                        <p>Text</p>
-                    </div>
-                    <div class="imgAndContents">
-                        <div class="imgCont">Image here</div>
-                        <div class="cardContents">
-                            <p style="font-weight: bold;">Name</p>
-                            <p style="font-weight:bold;">Location</p>
-                            <p style="font-weight:bold;">Info</p>
-                        </div>
-                    </div>
-                </div>
+            <!-- form to add a place to the current trip -->
+            <form id="placeForm" class="activityForm">
+                <input id="placeName" type="text" placeholder="Place name (e.g. Grand Canyon)" required>
+                <input id="placeLocation" type="text" placeholder="Location (optional)">
+                <input id="placeInfo" type="text" placeholder="Info / notes (optional)">
 
-                <div class="cards">
-                    <div class="cardHead">
-                        <p>Text</p>
-                    </div>
-
-                    <div class="imgAndContents">
-                        <div class="imgCont">Image here</div>
-                        <div class="cardContents">
-                            <p style="font-weight: bold;">Name</p>
-                            <p style="font-weight:bold;">Location</p>
-                            <p style="font-weight:bold;">Info</p>
-                        </div>
-                    </div>
+                <!-- picture box: drag a picture in, paste one (Ctrl+V), or click to pick a file -->
+                <div id="pictureDrop" class="pictureDrop" tabindex="0">
+                    <p id="pictureDropText">Drag a picture here, paste it (Ctrl+V), or click to choose one</p>
+                    <img id="picturePreview" alt="Picture preview" hidden>
                 </div>
+                <input id="placePicture" type="file" accept="image/*" hidden>
+                <button id="removePictureBtn" type="button" hidden>✕ Remove picture</button>
 
-                <div class="cards">
-                    <div class="cardHead">
-                        <p>Text</p>
-                    </div>
-                    <div class="imgAndContents">
-                        <div class="imgCont">Image here</div>
-                        <div class="cardContents">
-                            <p style="font-weight: bold;">Name</p>
-                            <p style="font-weight:bold;">Location</p>
-                            <p style="font-weight:bold;">Info</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <button id="addPlaceBtn" type="submit">+ Add</button>
+            </form>
+
+            <!-- the cards get built here by script.js, one per place -->
+            <div id="cardCont"></div>
+            <p id="noPlacesMsg" class="emptyMsg">No places added for this trip yet.</p>
         </div>
 
         <footer>

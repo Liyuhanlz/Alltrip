@@ -469,6 +469,7 @@ if (scheduleArea) {
     const activityTime    = document.getElementById("activityTime");
     const activityName    = document.getElementById("activityName");
     const activityPlace   = document.getElementById("activityPlace");
+    const explorePick     = document.getElementById("explorePick");
 
     let trips = await loadTrips();
     let currentTrip = null;    // the trip being planned
@@ -490,7 +491,34 @@ if (scheduleArea) {
                                    "  ·  " + currentTrip.destinations.join(" → ");
         showTimeline();
         showDayPlan();
+        showExplorePlaces();
     }
+
+    // Fill the "Pick a place from Explore" dropdown with this trip's Explore places.
+    // No places yet -> hide the dropdown; typing your own activity always works.
+
+    function showExplorePlaces() {
+        const places = currentTrip.places || [];
+        explorePick.length = 1;                    // remove old options, keep the first "Pick a place..."
+        for (const place of places) {
+            const option = document.createElement("option");
+            option.value = place.id;
+            option.textContent = place.name + (place.location ? " (" + place.location + ")" : "");
+            explorePick.appendChild(option);
+        }
+        explorePick.hidden = places.length === 0;
+    }
+
+    // Picking a place copies its name and location into the boxes. You can still edit them.
+    explorePick.addEventListener("change", function () {
+        const place = (currentTrip.places || []).find(function (p) {
+            return p.id === Number(explorePick.value);
+        });
+        if (!place) return;                        // the first "Pick a place..." option was chosen
+        activityName.value  = place.name;
+        activityPlace.value = place.location || "";
+        if (!activityTime.value) activityTime.focus();   // next thing to fill in is the time
+    });
 
 
     /* ---- 2. Horizontal timeline: one card per day ---- */
@@ -661,9 +689,254 @@ if (scheduleArea) {
 
 
 /* ======== EXPLORE PAGE ======== */
-// Only the shared trip bar for now. Later, onPick can load attractions for trip.destinations.
 if (document.getElementById("localCont")) {
-    setupTripBar(await loadTrips(), function (trip) {});
+    const cardCont    = document.getElementById("cardCont");
+    const noPlacesMsg = document.getElementById("noPlacesMsg");
+
+    let trips = await loadTrips();
+    let currentTrip = null;    // the trip picked in the trip bar
+
+    // Each trip keeps its places in a "places" list next to "schedule":
+    //   places: [ { id, name, location, info, picture }, ... ]
+    function selectTrip(trip) {
+        currentTrip = trip;
+        if (!currentTrip.places) currentTrip.places = [];   // older trips have no places yet
+        showPlaces();
+    }
+
+    // Build one card per place, in the same layout as the old placeholder cards:
+    //   name on top  ->  picture  ->  location and info
+    function showPlaces() {
+        cardCont.innerHTML = "";                            // remove the old cards first
+        noPlacesMsg.hidden = currentTrip.places.length > 0;
+
+        for (const place of currentTrip.places) {
+            const card = document.createElement("div");
+            card.className = "cards";
+            card.dataset.id = place.id;                     // remembers which place this card is
+
+            const head = document.createElement("div");
+            head.className = "cardHead";
+            const name = document.createElement("p");
+            name.textContent = place.name;                  // textContent: shown as plain text, never as HTML
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "removeDestBtn deletePlaceBtn";   // round ✕ style from the Home page
+            deleteBtn.textContent = "✕";
+            deleteBtn.title = "Delete " + place.name;
+            deleteBtn.dataset.id = place.id;                // which place to delete
+            head.append(name, deleteBtn);
+
+            const body = document.createElement("div");
+            body.className = "imgAndContents";
+
+            const imgCont = document.createElement("div");
+            imgCont.className = "imgCont";
+            if (place.picture) {
+                const img = document.createElement("img");
+                img.src = place.picture;
+                img.alt = place.name;
+                imgCont.appendChild(img);
+            } else {
+                imgCont.textContent = "No picture";
+            }
+
+            const contents = document.createElement("div");
+            contents.className = "cardContents";
+            const location = document.createElement("p");
+            location.textContent = "📍 " + (place.location || "No location");
+            const info = document.createElement("p");
+            info.textContent = place.info || "No notes";
+            contents.append(location, info);
+
+            body.append(imgCont, contents);
+            card.append(head, body);
+            cardCont.appendChild(card);
+        }
+    }
+
+    const pictureDrop     = document.getElementById("pictureDrop");
+    const pictureDropText  = document.getElementById("pictureDropText");
+    const picturePreview   = document.getElementById("picturePreview");
+    const pictureInput     = document.getElementById("placePicture");
+    const removePictureBtn = document.getElementById("removePictureBtn");
+
+    // The picture for the place being added: "" (none), a shrunk picture as text
+    // ("data:image/jpeg;base64,..."), or a web address ("https://...") if it came
+    // from another website. The Add button will save this with the place.
+    let chosenPicture = "";
+
+    function showPicture(picture) {
+        chosenPicture = picture;
+        picturePreview.src     = picture;
+        picturePreview.hidden  = !picture;
+        pictureDropText.hidden = !!picture;
+        removePictureBtn.hidden = !picture;
+    }
+
+    // Photos are often 3-5 MB, too big to keep in trips.json. Draw the picture on a
+    // canvas at most 400px wide, then turn the canvas into a small JPEG (~30-50 KB).
+    function shrinkPicture(file) {
+        return new Promise(function (resolve, reject) {
+            const url = URL.createObjectURL(file);   // a temporary address for the file
+            const img = new Image();
+            img.onload = function () {
+                const scale  = Math.min(1, 400 / img.width);   // never make it bigger
+                const canvas = document.createElement("canvas");
+                canvas.width  = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const pen = canvas.getContext("2d");
+                pen.fillStyle = "white";                          // see-through parts become white
+                pen.fillRect(0, 0, canvas.width, canvas.height);
+                pen.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL("image/jpeg", 0.8));   // 0.8 = quality
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(url);
+                reject(new Error("That file isn't a picture"));
+            };
+            img.src = url;
+        });
+    }
+
+    async function useFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+            alert("Please use a picture file (jpg, png, ...).");
+            return;
+        }
+        try {
+            showPicture(await shrinkPicture(file));
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // Dragged or pasted from another website: sometimes there's no file, only the
+    // picture's web address. Keep the address (if that website removes the picture
+    // later, the card just shows no picture).
+    function useWebAddress(text) {
+        const address = (text || "").trim().split("\n")[0];
+        if (address.startsWith("http://") || address.startsWith("https://")) {
+            showPicture(address);
+            return true;
+        }
+        return false;
+    }
+
+    // 1) click the box (or press Enter on it) -> open the normal file picker
+    pictureDrop.addEventListener("click", function () {
+        pictureInput.click();
+    });
+    pictureDrop.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            pictureInput.click();
+        }
+    });
+    pictureInput.addEventListener("change", function () {
+        useFile(pictureInput.files[0]);
+        pictureInput.value = "";          // so picking the same file again still works
+    });
+
+    // 2) drag and drop. "dragover" must be cancelled, or the browser won't allow a drop
+    //    and would open the picture in the tab instead.
+    pictureDrop.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        pictureDrop.classList.add("dragOver");
+    });
+    pictureDrop.addEventListener("dragleave", function () {
+        pictureDrop.classList.remove("dragOver");
+    });
+    pictureDrop.addEventListener("drop", function (event) {
+        event.preventDefault();
+        pictureDrop.classList.remove("dragOver");
+        const data = event.dataTransfer;
+        if (data.files.length > 0) {
+            useFile(data.files[0]);                          // a file from your computer
+            return;
+        }
+        // a picture from another web page: find its address
+        const html  = data.getData("text/html");
+        const match = html.match(/<img[^>]+src="([^"]+)"/);
+        if (!useWebAddress(match ? match[1] : data.getData("text/uri-list"))) {
+            alert("Couldn't read that picture. Try saving it, or right-click it and Copy image, then paste here.");
+        }
+    });
+
+    // 3) paste (Ctrl+V) anywhere on the page. Only pictures are taken over:
+    //    pasting text into the name/location/info boxes still works normally.
+    document.addEventListener("paste", function (event) {
+        const files = event.clipboardData.files;
+        if (files.length > 0 && files[0].type.startsWith("image/")) {
+            event.preventDefault();
+            useFile(files[0]);
+            return;
+        }
+        // a pasted web address counts only when the picture box is selected
+        if (document.activeElement === pictureDrop) {
+            useWebAddress(event.clipboardData.getData("text"));
+        }
+    });
+
+    removePictureBtn.addEventListener("click", function () {
+        showPicture("");
+    });
+
+    // + Add: put the new place in the current trip, save trips.json, redraw the cards
+    const placeForm     = document.getElementById("placeForm");
+    const placeName     = document.getElementById("placeName");
+    const placeLocation = document.getElementById("placeLocation");
+    const placeInfo     = document.getElementById("placeInfo");
+
+    placeForm.addEventListener("submit", function (event) {
+        event.preventDefault();               // stop the browser from reloading the page
+        if (!currentTrip) {
+            alert("Plan a trip on the Home page first.");
+            return;
+        }
+        if (placeName.value.trim() === "") {     // "required" lets only-spaces through
+            placeName.focus();
+            return;
+        }
+
+        currentTrip.places.push({
+            id: Date.now(),                   // a unique number, same idea as trip ids
+            name: placeName.value.trim(),
+            location: placeLocation.value.trim(),
+            info: placeInfo.value.trim(),
+            picture: chosenPicture
+        });
+        saveTrips(trips);                     // currentTrip is inside trips, so this saves it too
+        showPlaces();
+
+        placeForm.reset();                    // empty the text boxes
+        showPicture("");                      // and the picture box
+        placeName.focus();                    // ready to type the next place
+    });
+
+    // ✕ on a card: one listener on the whole card area handles every card's button,
+    // even cards drawn later (same idea as the ✕ buttons on the Schedule page)
+    cardCont.addEventListener("click", function (event) {
+        const deleteBtn = event.target.closest(".deletePlaceBtn");
+        if (!deleteBtn) return;
+
+        const id = Number(deleteBtn.dataset.id);
+        const place = currentTrip.places.find(function (p) { return p.id === id; });
+        if (!place || !confirm('Delete "' + place.name + '"?')) return;
+
+        // keep every place except the one being deleted
+        currentTrip.places = currentTrip.places.filter(function (p) {
+            return p.id !== id;
+        });
+        saveTrips(trips);
+        showPlaces();
+    });
+
+    // Last, so everything above exists: the trip bar picks a trip right away and
+    // calls selectTrip(), which draws that trip's cards.
+    setupTripBar(trips, selectTrip);
 }
 
 
@@ -713,6 +986,7 @@ if (expenseArea) {
             <ul class="expenseItems"></ul>
 
             <p class="totalCont">Total: $<span class="totalValue">0.00</span></p>
+            <p class="overBudget" hidden></p>
         </div>
         `;
 
@@ -731,6 +1005,12 @@ if (expenseArea) {
 
             total += item.amount;
             list.querySelector(".totalValue").textContent = total.toFixed(2);
+
+            // red warning when the total is more than the budget
+            const overBudget = list.querySelector(".overBudget");
+            const over = total - Number(listData.budget);
+            overBudget.hidden = !(over > 0.001);      // tiny margin: money math can be off by 0.0000001
+            overBudget.textContent = "Over budget by $" + over.toFixed(2);
         }
 
         listData.items.forEach(showItem);       // expenses saved earlier
