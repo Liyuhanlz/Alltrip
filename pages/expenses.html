@@ -13,6 +13,7 @@
         <h1 style="text-align: center">All<span style="color: var(--caramel);">Trip</span></h1>
 
         <div>
+            <!-- FEATURE: Menu - links to the 4 pages -->
             <div class="menuContents">
                 <a class="tab" href="index.html">Home</a>
                 <a class="tab" href="schedule.html">Schedule</a>
@@ -28,6 +29,7 @@
 
         <!-- shown after a trip is picked -->
         <div id="expenseArea" hidden>
+            <!-- FEATURE: Create an expense list - budget + list name -->
             <form id="expenseForm">
                 <p id="expenseTripTitle" class="planTitle">Trip Expenses</p>
                 <div id="topForm">
@@ -46,6 +48,7 @@
 
             <div id="expensesListCont">
                 <h3>Expense Lists</h3><br>
+                <!-- FEATURE: Expense list cards (total + over-budget warning) -->
                 <div id="expenseListCardCont"></div>
             </div>
         </div>
@@ -80,6 +83,7 @@
             </div>
         </footer>
 
+        <!-- All the page's behavior is in script.js -->
         <script type="module" src="../script.js"></script>
     </body>
 </html>

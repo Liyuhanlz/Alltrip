@@ -2,6 +2,7 @@
     margin: 0;
     padding: 0;
 }
+/* FEATURE: Latte color theme - colors used everywhere as var(--name) */
 :root {
     /* Latte color theme */
     --cream: #FFF8F0;
@@ -37,6 +38,7 @@ h1 {
     border-bottom: 1.5px solid var(--caramel);
 }
 
+/* FEATURE: Top menu tabs */
 .menuContents {
     display: flex;
     flex-direction: row;
@@ -78,7 +80,7 @@ h2 {
     text-decoration: underline var(--caramel);
 }
 
-/* footer section */
+/* FEATURE: Footer */
 footer {
     max-width: 100%;
     height: auto;
@@ -107,6 +109,7 @@ footer {
 }
 
 /* ======== Home page: left sidebar ======== */
+/* FEATURE: Home layout - My Trips sidebar on the left, plan form on the right */
 .homeLayout {
     display: grid;
     grid-template-columns: 270px minmax(0, 1fr);
@@ -268,7 +271,7 @@ footer {
     text-align: center;
 }
 
-/* horizontal timeline: one card per day */
+/* FEATURE: Timeline - day cards in a row that scrolls sideways */
 #timelineCont {
     display: flex;
     gap: 25px;
@@ -316,7 +319,7 @@ footer {
     padding-left: 20px;
 }
 
-/* vertical plan for one day: time on the left, activity on the right */
+/* FEATURE: Day plan rows - time on the left, activity on the right */
 #dayPlanCont {
     display: flex;
     flex-direction: column;
@@ -353,6 +356,7 @@ footer {
     
 }
 
+/* FEATURE: Place cards - 3-column grid */
 #cardCont {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -438,7 +442,7 @@ footer {
     line-height: 3rem;
 }
 
-/* picture box in the "add a place" form */
+/* FEATURE: Picture box - dashed box to drop, paste or pick a picture */
 .pictureDrop {
     flex-basis: 100%;               /* own row, full width of the form */
     padding: 20px;
@@ -474,6 +478,7 @@ footer {
 
 /* ======== expenses page ======== */
 
+/* FEATURE: Expenses form (budget + list name) */
 #expenseForm {
     max-width: 100%;
     padding: 50px;
@@ -583,6 +588,7 @@ footer {
     background-color: #fffdfa;
 }
 
+/* FEATURE: Expense list cards */
 .expenseCard {
     max-width: 100%;
     height: fit-content;
@@ -665,7 +671,7 @@ footer {
     border-top: 1px solid var(--caramel);
 }
 
-/* "Over budget by $..." under the total (shown by script.js) */
+/* FEATURE: Over-budget warning in red (shown by script.js) */
 .overBudget {
     margin-top: 5px;
     color: #C0392B;                 /* red */
@@ -720,6 +726,7 @@ footer {
     font-weight: 700;
 }
 
+/* FEATURE: Destination list with drag handles */
 /* numbers come from a CSS counter, so they update after a drag */
 .destinationList {
     list-style: none;
@@ -837,7 +844,7 @@ footer {
     cursor: pointer;
 }
 
-/* red bar shown when trips can't be loaded or saved */
+/* FEATURE: Red save-error bar */
 .saveProblem {
     margin: 0;
     padding: 10px 20px;
@@ -848,6 +855,7 @@ footer {
 }
 
 /* ======== Shared trip bar (Schedule, Explore, Expenses) ======== */
+/* FEATURE: Shared trip bar */
 .tripBar {
     padding: 0 90px;
 }
@@ -932,6 +940,7 @@ footer {
 }
 
 /* ======== Schedule page: add activity form ======== */
+/* FEATURE: Add-activity form, also reused by the Explore add-place form */
 .activityForm {
     display: flex;
     flex-wrap: wrap;

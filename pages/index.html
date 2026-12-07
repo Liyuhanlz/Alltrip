@@ -13,6 +13,7 @@
         <h1 style="text-align: center">All<span style="color: var(--caramel);">Trip</span></h1>
 
         <div>
+            <!-- FEATURE: Menu - links to the 4 pages -->
             <div class="menuContents">
                 <a class="tab active" href="index.html">Home</a>
                 <a class="tab" href="schedule.html">Schedule</a>
@@ -29,6 +30,7 @@
             <aside class="leftSidebar">
                 <p class="sidebarTitle">My Trips</p>
 
+                <!-- FEATURE: My Trips - tabs built by script.js from trips.json -->
                 <div class="tripTabs"></div>
                 <p id="noTripsMsg" class="smallText">No trips yet. Plan one on the right!</p>
 
@@ -38,6 +40,7 @@
             <form class="planBox">
                 <p id="planFormTitle" class="planTitle">Plan a Trip</p>
 
+                <!-- FEATURE: Trip name and dates -->
                 <div class="planSection">
                     <div class="field">
                         <label class="sectionTitle" for="tripName">Trip Name</label>
@@ -58,6 +61,7 @@
                     </div>
                 </div>
 
+                <!-- FEATURE: Destinations - add, remove, drag to reorder -->
                 <div class="planSection">
                     <label class="sectionTitle" for="destinationInput">Destinations</label>
                     <div class="destinationAdd">
@@ -67,6 +71,7 @@
                     <p id="destinationHint" class="smallText">Add one or more places, then drag ⠿ to change the order.</p>
                     <ol id="destinationList" class="destinationList"></ol>
                 </div>
+                <!-- FEATURE: Add / Save / Cancel / Delete trip buttons (switched by script.js) -->
                 <div class="formButtons">
                     <button id="addTripBtn" type="submit">Add Trip</button>
                     <button id="cancelEditBtn" type="button" hidden>Cancel</button>
@@ -107,6 +112,7 @@
             </div>
         </footer>
 
+        <!-- All the page's behavior is in script.js -->
         <script type="module" src="../script.js"></script>
     </body>
 </html>

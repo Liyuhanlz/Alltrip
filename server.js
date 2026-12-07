@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 
+// FEATURE: Pages - which file to send for each address
 const routes = {
     "/":                { file: "pages/index.html",     type: "text/html"   },
     "/index.html":      { file: "pages/index.html",     type: "text/html"   },
@@ -17,6 +18,7 @@ const routes = {
 // Commit it to the repo so everyone who pulls the repo gets the same trips.
 const TRIPS_FILE = "trips.json";
 
+// FEATURE: Safety - only pages on this computer may read or change trips
 // Which pages may use the trips: pages from this server itself, and pages from another
 // server on this computer, like VS Code's Live Server (http://localhost:5500).
 // Pages from any other website are refused, so they can't read or change trips.json.
@@ -32,6 +34,7 @@ function isAllowedPage(request) {
     }
 }
 
+// FEATURE: Trips API - GET reads trips.json, POST saves it
 // GET  /api/trips -> send the trips in trips.json to the browser
 // POST /api/trips -> save the browser's trips into trips.json
 function handleTrips(request, response) {
@@ -102,6 +105,7 @@ function handleTrips(request, response) {
     response.end('{"error": "Use GET or POST"}');
 }
 
+// FEATURE: Web server - /api/trips goes to handleTrips, everything else is a page file
 const server = http.createServer((request, response) => {
 
     console.log(request.method, request.url);

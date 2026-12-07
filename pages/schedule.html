@@ -13,6 +13,7 @@
         <h1 style="text-align: center">All<span style="color: var(--caramel);">Trip</span></h1>
 
         <div>
+            <!-- FEATURE: Menu - links to the 4 pages -->
             <div class="menuContents">
                 <a class="tab" href="index.html">Home</a>
                 <a class="tab active" href="schedule.html">Schedule</a>
@@ -34,12 +35,12 @@
                 <h3 id="timelineTitle">Trip Timeline</h3>
                 <p id="timelineInfo" class="smallText timelineInfo"></p>
 
-                <!-- one card per day (built by script.js), scrolls sideways if there are many days -->
+                <!-- FEATURE: Timeline - one card per day, built by script.js; scrolls sideways -->
                 <div id="timelineCont"></div>
 
                 <h3 id="dayPlanTitle">Day 1 Plan</h3>
 
-                <!-- add an activity to the selected day -->
+                <!-- FEATURE: Add an activity (or pick one from Explore) -->
                 <form id="activityForm" class="activityForm">
                     <!-- pick a place saved on the Explore page; it fills in the boxes below,
                          which you can still change or type yourself (filled by script.js) -->
@@ -52,7 +53,7 @@
                     <button id="addActivityBtn" type="submit">+ Add</button>
                 </form>
 
-                <!-- vertical plan for the selected day (built by script.js) -->
+                <!-- FEATURE: Day plan - activities of the picked day, built by script.js -->
                 <div id="dayPlanCont"></div>
                 <p id="noActivitiesMsg" class="emptyMsg">Nothing planned for this day yet.</p>
             </div>
@@ -89,6 +90,7 @@
             </div>
         </footer>
 
+        <!-- All the page's behavior is in script.js -->
         <script type="module" src="../script.js"></script>
     </body>
 </html>

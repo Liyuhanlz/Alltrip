@@ -3,6 +3,7 @@
 
 /* ======== SHARED HELPERS (used by more than one page) ======== */
 
+// FEATURE: Saving trips - every page reads/writes trips.json through server.js (/api/trips)
 // All trips (with their schedules and expenses inside) are saved in trips.json,
 // next to server.js. The browser can't touch files, so it asks server.js with fetch():
 //   GET  /api/trips -> read trips.json      POST /api/trips -> save trips.json
@@ -15,6 +16,7 @@ const TRIPS_URL = location.port === SERVER_PORT
     ? "/api/trips"                                      // page came from server.js itself
     : "http://localhost:" + SERVER_PORT + "/api/trips"; // page came from Live Server
 
+// FEATURE: Save error bar - red warning when the server can't be reached
 // Shows a red bar at the top of the page when loading or saving fails,
 // so a failed save is never silent.
 function showSaveProblem() {
@@ -27,8 +29,10 @@ function showSaveProblem() {
     document.body.prepend(bar);
 }
 
+// FEATURE: Load trips - GET /api/trips, returns the list of trips
 // Each trip: { id, name, startDate, endDate, destinations: [...],
 //              schedule: { "2027-03-28": [ {id, time, name, place}, ... ] },
+//              places:   [ {id, name, location, info, picture}, ... ],
 //              expenses: [ {id, name, budget, items: [ {title, amount}, ... ]}, ... ] }
 async function loadTrips() {
     try {
@@ -42,6 +46,7 @@ async function loadTrips() {
     }
 }
 
+// FEATURE: Save trips - POST the whole list to /api/trips, one save at a time
 // Saves go out one at a time, in order, so an older save can never land after a newer one.
 let saveQueue = Promise.resolve();
 
@@ -70,6 +75,7 @@ function saveTrips(trips) {
     return saveQueue;
 }
 
+// FEATURE: Remember the picked trip - stored in localStorage so every tab shows the same trip
 // The "active trip": the one picked in the trip bar. It's remembered here so
 // every tab (Home, Schedule, Explore, Expenses) shows the same trip.
 function getActiveTripId() {
@@ -88,6 +94,7 @@ function setActiveTripId(id) {
     }
 }
 
+// FEATURE: Shared trip bar - one button per trip; picking one redraws the page for that trip
 // Shared trip bar at the top of Schedule, Explore and Expenses.
 // It fills <div id="tripBar"></div> with one button per trip. Picking a trip saves
 // it as the active trip, so the next tab you open shows the same trip.
@@ -151,6 +158,7 @@ function setupTripBar(trips, onPick) {
     if (active) pick(active.id);
 }
 
+// FEATURE: Date helpers - turn "2026-12-20" text into dates and nice ranges
 // "2026-12-20" -> Date in local time (avoids a time-zone day shift)
 function toDate(text) {
     const parts = text.split("-");
@@ -185,6 +193,7 @@ function formatDateRange(startText, endText) {
 
 
 /* ======== HOME PAGE ======== */
+// HOME PAGE: plan, edit and delete trips. Only runs on index.html (it has #destinationInput)
 const destinationInput = document.getElementById("destinationInput");
 
 if (destinationInput) {
@@ -209,6 +218,7 @@ if (destinationInput) {
 
 
     /* ---- Destinations list ---- */
+    // FEATURE: Add a destination - makes a list item with a drag handle and a remove button
     function addDestination(name) {
         name = name.trim();
         if (name === "") return;
@@ -251,6 +261,7 @@ if (destinationInput) {
         }
     });
 
+    // FEATURE: Remove a destination - click its ✕
     destinationList.addEventListener("click", function (event) {
         const removeBtn = event.target.closest(".removeDestBtn");
         if (removeBtn) {
@@ -258,6 +269,7 @@ if (destinationInput) {
         }
     });
 
+    // Read the destination names, in the order shown
     function getDestinations() {
         const names = destinationList.querySelectorAll(".destinationName");
         return Array.from(names).map(function (span) {
@@ -267,6 +279,7 @@ if (destinationInput) {
 
 
     /* ---- Drag to reorder ---- */
+    // FEATURE: Reorder destinations - drag an item; it is moved above the item under the mouse
     let draggedItem = null;
 
     destinationList.addEventListener("dragstart", function (event) {
@@ -302,6 +315,7 @@ if (destinationInput) {
 
 
     /* ---- My Trips sidebar ---- */
+    // FEATURE: My Trips sidebar - one tab per saved trip (name, dates, places, edit button)
     function createTripTab(trip) {
         const tab = document.createElement("div");
         tab.className = "tripTab";
@@ -348,6 +362,7 @@ if (destinationInput) {
         noTripsMsg.hidden = trips.length > 0;
     }
 
+    // FEATURE: Click a trip tab - ✎ edits it, anywhere else opens its Schedule
     tripTabs.addEventListener("click", function (event) {
         const editBtn = event.target.closest(".renameBtn");
         if (editBtn) {
@@ -366,6 +381,7 @@ if (destinationInput) {
 
 
     /* ---- Add / edit / delete a trip ---- */
+    // FEATURE: Edit a trip - fill the form with the trip and switch the buttons to Save/Cancel/Delete
     function startEditing(id) {
         const trip = trips.find(function (t) { return t.id === id; });
         if (!trip) return;
@@ -387,6 +403,7 @@ if (destinationInput) {
         tripNameInput.focus();
     }
 
+    // Clear the form and go back to "Plan a Trip" mode
     function resetForm() {
         editingId = null;
         planForm.reset();
@@ -402,6 +419,7 @@ if (destinationInput) {
         showTrips();
     }
 
+    // FEATURE: Add / save a trip - check destinations and dates, then add or update the trip and save
     planForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
@@ -440,6 +458,7 @@ if (destinationInput) {
 
     cancelEditBtn.addEventListener("click", resetForm);
 
+    // FEATURE: Delete a trip - ask first, then remove it and save
     deleteTripBtn.addEventListener("click", function () {
         const trip = trips.find(function (t) { return t.id === editingId; });
         if (!trip) return;
@@ -456,6 +475,7 @@ if (destinationInput) {
 
 
 /* ======== SCHEDULE PAGE ======== */
+// SCHEDULE PAGE: timeline + day plan. Only runs on schedule.html (it has #scheduleArea)
 const scheduleArea = document.getElementById("scheduleArea");
 
 if (scheduleArea) {
@@ -480,6 +500,7 @@ if (scheduleArea) {
 
 
     /* ---- 1. Show the picked trip ---- */
+    // FEATURE: Show the picked trip - title, dates, timeline, day plan and Explore dropdown
     function selectTrip(trip) {
         currentTrip = trip;
         if (!currentTrip.schedule) currentTrip.schedule = {};   // older trips have no schedule yet
@@ -497,6 +518,7 @@ if (scheduleArea) {
     // Fill the "Pick a place from Explore" dropdown with this trip's Explore places.
     // No places yet -> hide the dropdown; typing your own activity always works.
 
+    // FEATURE: Pick a place from Explore - fill the dropdown with this trip's Explore places
     function showExplorePlaces() {
         const places = currentTrip.places || [];
         explorePick.length = 1;                    // remove old options, keep the first "Pick a place..."
@@ -510,6 +532,7 @@ if (scheduleArea) {
     }
 
     // Picking a place copies its name and location into the boxes. You can still edit them.
+    // Copy the picked place into the activity boxes (still editable)
     explorePick.addEventListener("change", function () {
         const place = (currentTrip.places || []).find(function (p) {
             return p.id === Number(explorePick.value);
@@ -523,6 +546,7 @@ if (scheduleArea) {
 
     /* ---- 2. Horizontal timeline: one card per day ---- */
     // every date from start to end, e.g. ["2027-03-28", "2027-03-29", ...]
+    // List every date of the trip, start to end
     function getTripDays(trip) {
         const days = [];
         const date = toDate(trip.startDate);
@@ -534,12 +558,14 @@ if (scheduleArea) {
         return days;
     }
 
+    // A day's activities, sorted by time
     function getActivities(day) {
         const list = currentTrip.schedule[day] || [];
         // sort by time, "08:00" before "14:30"
         return list.slice().sort(function (a, b) { return a.time.localeCompare(b.time); });
     }
 
+    // FEATURE: Timeline - one card per day with a bullet list of that day's activities
     function showTimeline() {
         timelineCont.innerHTML = "";
         const days = getTripDays(currentTrip);
@@ -584,7 +610,7 @@ if (scheduleArea) {
         });
     }
 
-    // click a day card -> show that day's plan
+    // FEATURE: Pick a day - click a day card to see its plan
     timelineCont.addEventListener("click", function (event) {
         const card = event.target.closest(".dayCards");
         if (!card) return;
@@ -596,6 +622,7 @@ if (scheduleArea) {
 
     /* ---- 3. Vertical plan for the selected day ---- */
     // "14:30" -> "2:30 PM"
+    // Show 24-hour time as AM/PM
     function formatTime(time) {
         const parts = time.split(":");
         let hour = Number(parts[0]);
@@ -605,6 +632,7 @@ if (scheduleArea) {
         return hour + ":" + parts[1] + " " + ampm;
     }
 
+    // FEATURE: Day plan - one row per activity (time, name, place, ✕)
     function showDayPlan() {
         const days = getTripDays(currentTrip);
         const dayNumber = days.indexOf(currentDay) + 1;
@@ -650,7 +678,7 @@ if (scheduleArea) {
         }
     }
 
-    // add an activity to the selected day
+    // FEATURE: Add an activity - save it under the selected day, then redraw
     activityForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
@@ -672,7 +700,7 @@ if (scheduleArea) {
         showDayPlan();
     });
 
-    // delete an activity (one listener for every ✕ button)
+    // FEATURE: Delete an activity - click its ✕ (one listener handles every ✕)
     dayPlanCont.addEventListener("click", function (event) {
         const deleteBtn = event.target.closest(".deleteActivityBtn");
         if (!deleteBtn) return;
@@ -689,6 +717,7 @@ if (scheduleArea) {
 
 
 /* ======== EXPLORE PAGE ======== */
+// EXPLORE PAGE: places to visit. Only runs on explore.html (it has #localCont)
 if (document.getElementById("localCont")) {
     const cardCont    = document.getElementById("cardCont");
     const noPlacesMsg = document.getElementById("noPlacesMsg");
@@ -696,6 +725,7 @@ if (document.getElementById("localCont")) {
     let trips = await loadTrips();
     let currentTrip = null;    // the trip picked in the trip bar
 
+    // FEATURE: Show the picked trip's places
     // Each trip keeps its places in a "places" list next to "schedule":
     //   places: [ { id, name, location, info, picture }, ... ]
     function selectTrip(trip) {
@@ -704,6 +734,7 @@ if (document.getElementById("localCont")) {
         showPlaces();
     }
 
+    // FEATURE: Place cards - one card per place (name, ✕, picture, location, notes)
     // Build one card per place, in the same layout as the old placeholder cards:
     //   name on top  ->  picture  ->  location and info
     function showPlaces() {
@@ -767,6 +798,7 @@ if (document.getElementById("localCont")) {
     // from another website. The Add button will save this with the place.
     let chosenPicture = "";
 
+    // FEATURE: Picture preview - show the chosen picture in the box
     function showPicture(picture) {
         chosenPicture = picture;
         picturePreview.src     = picture;
@@ -775,6 +807,7 @@ if (document.getElementById("localCont")) {
         removePictureBtn.hidden = !picture;
     }
 
+    // FEATURE: Shrink pictures - redraw on a canvas, 400px wide, saved as small JPEG text
     // Photos are often 3-5 MB, too big to keep in trips.json. Draw the picture on a
     // canvas at most 400px wide, then turn the canvas into a small JPEG (~30-50 KB).
     function shrinkPicture(file) {
@@ -801,6 +834,7 @@ if (document.getElementById("localCont")) {
         });
     }
 
+    // Check the file is a picture, shrink it, show it
     async function useFile(file) {
         if (!file || !file.type.startsWith("image/")) {
             alert("Please use a picture file (jpg, png, ...).");
@@ -816,6 +850,7 @@ if (document.getElementById("localCont")) {
     // Dragged or pasted from another website: sometimes there's no file, only the
     // picture's web address. Keep the address (if that website removes the picture
     // later, the card just shows no picture).
+    // Use a picture's web address when there is no file
     function useWebAddress(text) {
         const address = (text || "").trim().split("\n")[0];
         if (address.startsWith("http://") || address.startsWith("https://")) {
@@ -825,7 +860,7 @@ if (document.getElementById("localCont")) {
         return false;
     }
 
-    // 1) click the box (or press Enter on it) -> open the normal file picker
+    // FEATURE: Choose a picture - click the box (or press Enter) to open the file picker
     pictureDrop.addEventListener("click", function () {
         pictureInput.click();
     });
@@ -840,6 +875,7 @@ if (document.getElementById("localCont")) {
         pictureInput.value = "";          // so picking the same file again still works
     });
 
+    // FEATURE: Drag a picture in - drop it on the box
     // 2) drag and drop. "dragover" must be cancelled, or the browser won't allow a drop
     //    and would open the picture in the tab instead.
     pictureDrop.addEventListener("dragover", function (event) {
@@ -865,6 +901,7 @@ if (document.getElementById("localCont")) {
         }
     });
 
+    // FEATURE: Paste a picture - Ctrl+V anywhere on the page
     // 3) paste (Ctrl+V) anywhere on the page. Only pictures are taken over:
     //    pasting text into the name/location/info boxes still works normally.
     document.addEventListener("paste", function (event) {
@@ -890,6 +927,7 @@ if (document.getElementById("localCont")) {
     const placeLocation = document.getElementById("placeLocation");
     const placeInfo     = document.getElementById("placeInfo");
 
+    // FEATURE: Add a place - save name, location, notes and picture into the trip
     placeForm.addEventListener("submit", function (event) {
         event.preventDefault();               // stop the browser from reloading the page
         if (!currentTrip) {
@@ -916,6 +954,7 @@ if (document.getElementById("localCont")) {
         placeName.focus();                    // ready to type the next place
     });
 
+    // FEATURE: Delete a place - click ✕ on its card
     // ✕ on a card: one listener on the whole card area handles every card's button,
     // even cards drawn later (same idea as the ✕ buttons on the Schedule page)
     cardCont.addEventListener("click", function (event) {
@@ -941,6 +980,7 @@ if (document.getElementById("localCont")) {
 
 
 /* ======== EXPENSES PAGE ======== */
+// EXPENSES PAGE: budgets and spending. Only runs on expenses.html (it has #expenseArea)
 const expenseArea = document.getElementById("expenseArea");
 
 if (expenseArea) {
@@ -956,6 +996,7 @@ if (expenseArea) {
     // the shared trip bar at the top calls selectTrip() with whichever trip is picked
     setupTripBar(trips, selectTrip);
 
+    // FEATURE: Show the picked trip's expense lists
     function selectTrip(trip) {
         currentTrip = trip;
         if (!currentTrip.expenses) currentTrip.expenses = [];   // older trips have no expenses yet
@@ -966,7 +1007,7 @@ if (expenseArea) {
         currentTrip.expenses.forEach(showExpenseList);
     }
 
-    // Draws one saved list as a card and wires up its "Add" button
+    // FEATURE: Expense list card - name, budget, add-expense boxes, items and total
     function showExpenseList(listData) {
         const list = document.createElement("div");
 
@@ -997,7 +1038,7 @@ if (expenseArea) {
 
         let total = 0;
 
-        // puts one expense on the card and adds it to the total
+        // FEATURE: Running total + over-budget warning - add each expense to the total; red text if over
         function showItem(item) {
             const li = document.createElement("li");
             li.textContent = `${item.title} - $${item.amount.toFixed(2)}`;
@@ -1017,6 +1058,7 @@ if (expenseArea) {
 
         const addBtn = list.querySelector(".addExpenseBtn");
 
+        // FEATURE: Add an expense - check title and amount, save, show it
         addBtn.addEventListener("click", () => {
             const titleInput = list.querySelector(".expenseTitleInput");
             const amountInput = list.querySelector(".expenseAmountInput");
@@ -1041,6 +1083,7 @@ if (expenseArea) {
         });
     }
 
+    // FEATURE: Create an expense list - check name and budget, save, show the card
     function createExpenseList() {
         const input1 = document.getElementById("expenseBudget");
         const input2 = document.getElementById("listName");

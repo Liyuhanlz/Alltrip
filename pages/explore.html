@@ -14,6 +14,7 @@
         <h1 style="text-align: center">All<span style="color: var(--caramel);">Trip</span></h1>
 
         <div>
+            <!-- FEATURE: Menu - links to the 4 pages -->
             <div class="menuContents">
                 <a class="tab" href="index.html">Home</a>
                 <a class="tab" href="schedule.html">Schedule</a>
@@ -30,7 +31,7 @@
         <div id="localCont">
             <h3>Local Attractions</h3>
 
-            <!-- form to add a place to the current trip -->
+            <!-- FEATURE: Add a place - name, location, notes, picture -->
             <form id="placeForm" class="activityForm">
                 <input id="placeName" type="text" placeholder="Place name (e.g. Grand Canyon)" required>
                 <input id="placeLocation" type="text" placeholder="Location (optional)">
@@ -47,7 +48,7 @@
                 <button id="addPlaceBtn" type="submit">+ Add</button>
             </form>
 
-            <!-- the cards get built here by script.js, one per place -->
+            <!-- FEATURE: Place cards - built by script.js, one per place -->
             <div id="cardCont"></div>
             <p id="noPlacesMsg" class="emptyMsg">No places added for this trip yet.</p>
         </div>
@@ -83,6 +84,7 @@
             </div>
         </footer>
         
+        <!-- All the page's behavior is in script.js -->
         <script type="module" src="../script.js"></script>
     </body>
 </html>
